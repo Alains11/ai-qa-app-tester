@@ -12,6 +12,13 @@ from pathlib import Path
 from typing import Any
 from urllib.parse import unquote, urlparse
 
+from app_qa_agent.chat import (
+    CHAT_PANEL_HTML,
+    answer_question,
+    build_snapshot,
+    is_loopback_address,
+)
+
 DEFAULT_LATENCY_THRESHOLD_MS = 2000.0
 
 
@@ -1209,7 +1216,7 @@ def _make_handler(
             path = unquote(parsed.path)
 
             if path in {"/", "/index.html"}:
-                self._send_html(DASHBOARD_HTML)
+                self._send_html(DASHBOARD_HTML.replace("</body>", CHAT_PANEL_HTML + "</body>"))
                 return
 
             data, run_dirs = self._resolve_data()
@@ -1275,6 +1282,50 @@ def _make_handler(
                 return
 
             self._send_json({"error": "Not found."}, status=HTTPStatus.NOT_FOUND)
+
+        def do_POST(self) -> None:  # noqa: N802
+            path = unquote(urlparse(self.path).path)
+            if path != "/api/chat":
+                self._send_json({"error": "Not found."}, status=HTTPStatus.NOT_FOUND)
+                return
+            # Owner-only: chat is never served to non-loopback clients, even
+            # if the dashboard itself was bound to a wider host.
+            client = self.client_address[0] if self.client_address else None
+            if not is_loopback_address(str(client) if client is not None else None):
+                self._send_json(
+                    {"error": "Chat is only available from localhost."},
+                    status=HTTPStatus.FORBIDDEN,
+                )
+                return
+            try:
+                length = int(self.headers.get("Content-Length") or 0)
+            except ValueError:
+                length = -1
+            if length <= 0 or length > 16384:
+                self._send_json(
+                    {"error": 'Expected a small JSON body: {"question": "..."}.'},
+                    status=HTTPStatus.BAD_REQUEST,
+                )
+                return
+            try:
+                body = json.loads(self.rfile.read(length).decode("utf-8"))
+            except (UnicodeDecodeError, json.JSONDecodeError):
+                self._send_json(
+                    {"error": "Body must be valid JSON."}, status=HTTPStatus.BAD_REQUEST
+                )
+                return
+            question = body.get("question") if isinstance(body, dict) else None
+            if not isinstance(question, str) or not question.strip():
+                self._send_json(
+                    {"error": "Field 'question' must be a non-empty string."},
+                    status=HTTPStatus.BAD_REQUEST,
+                )
+                return
+            data, _run_dirs = self._resolve_data()
+            snapshot = build_snapshot(data)
+            self._send_json(
+                {"answer": answer_question(question.strip(), snapshot), "snapshot": snapshot}
+            )
 
         def log_message(self, format: str, *args: Any) -> None:  # noqa: A002
             return None
