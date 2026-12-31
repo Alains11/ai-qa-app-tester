@@ -100,6 +100,29 @@ ai-app-qa dashboard --demo --port 8082
 | `/api/runs/<run_id>` | Full run detail including steps, findings, and XML/JSON hierarchies |
 | `/api/screenshots/<run_id>/<path>` | Safely serves saved PNG screenshots for real runs |
 
+## Suite Trace Contract
+
+This repo is the **verify** pillar. It speaks the suite-wide JSONL trace
+contract (`app_qa_agent/traces.py`): each event is one JSON line with exactly
+`trace_id` (uuid4 hex by default), `repo`, `pillar`
+(`operate` | `verify` | `govern`), `event` (dotted), `severity`
+(`debug` | `info` | `warning` | `error` | `critical`, default `info`),
+`payload` (dict, default `{}`), and `timestamp` (ISO-8601 UTC, e.g.
+`2026-12-31T04:00:00Z`). Helpers: `make_trace`, `validate_trace`,
+`emit_trace` (append JSONL), and `read_traces`.
+
+- **Findings export** (`app_qa_agent/finding_traces.py`):
+  `export_findings_traces(report, path)` appends one `finding.reported`
+  trace per finding — severity mapped critical→critical, high→error,
+  medium→warning, low→info, info→debug, payload carrying `category`,
+  `message`, `platform`, and `run_id` — plus any crash-log line not already
+  represented by a finding.
+- **Regression intake** (`app_qa_agent/regression.py`):
+  `RegressionTriggerIntake.consume(trace)` returns `run_now` for an Operate
+  trace when idle, `skip_duplicate_active` while a regression run is active
+  (never parallel), and `ignore_non_operate` for verify/govern traces; call
+  `complete()` when the run finishes.
+
 ## Safety Guardrails
 
 - **Bundle allowlist**: Runs abort before launch if `--app` is not in the configured allowlist (`--allow-bundle`, repeatable; defaults to only `--app` on CLI).
