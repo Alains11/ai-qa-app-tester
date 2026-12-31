@@ -23,14 +23,18 @@ class TestHealthChecker(unittest.TestCase):
                 "E/ActivityManager: ANR in com.example (com.example/.Main)",
             ],
         )
-        findings, matched = checker.check_crashes_and_anrs(state, step_number=2, repro_steps=["Step 1"])
+        findings, matched = checker.check_crashes_and_anrs(
+            state, step_number=2, repro_steps=["Step 1"]
+        )
         self.assertEqual(len(findings), 2)
         self.assertEqual(len(matched), 2)
         self.assertEqual({f.category for f in findings}, {"crash", "anr"})
         self.assertTrue(all(f.severity == Severity.CRITICAL for f in findings))
 
         # Re-running the same log lines should not duplicate findings.
-        dup_findings, _ = checker.check_crashes_and_anrs(state, step_number=3, repro_steps=["Step 2"])
+        dup_findings, _ = checker.check_crashes_and_anrs(
+            state, step_number=3, repro_steps=["Step 2"]
+        )
         self.assertEqual(dup_findings, [])
 
     def test_detects_slow_transition_latency(self) -> None:
@@ -42,7 +46,9 @@ class TestHealthChecker(unittest.TestCase):
 
     def test_detects_frozen_screen(self) -> None:
         checker = HealthChecker(frozen_screen_threshold=3)
-        state = ScreenState(screen_name="stuck", hierarchy_raw="<hierarchy><node id='1'/></hierarchy>")
+        state = ScreenState(
+            screen_name="stuck", hierarchy_raw="<hierarchy><node id='1'/></hierarchy>"
+        )
         action = Action(ActionType.TAP, target_id="btn")
         self.assertEqual(checker.check_frozen_screen(state, 1, action, []), [])
         self.assertEqual(checker.check_frozen_screen(state, 2, action, []), [])

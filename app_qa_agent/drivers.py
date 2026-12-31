@@ -57,7 +57,8 @@ def parse_android_xml_hierarchy(xml_text: str) -> list[UIElement]:
                 resource_id=attrs.get("resource-id", ""),
                 clickable=attrs.get("clickable", "false").lower() == "true",
                 enabled=attrs.get("enabled", "true").lower() == "true",
-                editable="edittext" in cls_name.lower() or attrs.get("editable", "false").lower() == "true",
+                editable="edittext" in cls_name.lower()
+                or attrs.get("editable", "false").lower() == "true",
                 focusable=attrs.get("focusable", "false").lower() == "true",
                 bounds=parse_bounds(attrs.get("bounds")),
             )
@@ -265,8 +266,12 @@ class AndroidDriver(AppDriver):
         elif action.action_type == ActionType.ROTATE:
             self._orientation = "landscape" if self._orientation == "portrait" else "portrait"
             rotation = "1" if self._orientation == "landscape" else "0"
-            self._run(self._adb_cmd("shell", "settings", "put", "system", "accelerometer_rotation", "0"))
-            self._run(self._adb_cmd("shell", "settings", "put", "system", "user_rotation", rotation))
+            self._run(
+                self._adb_cmd("shell", "settings", "put", "system", "accelerometer_rotation", "0")
+            )
+            self._run(
+                self._adb_cmd("shell", "settings", "put", "system", "user_rotation", rotation)
+            )
         elif action.action_type == ActionType.WAIT:
             time.sleep(0.5)
 
@@ -293,7 +298,9 @@ class AndroidDriver(AppDriver):
         os_version = "unknown"
         model = "unknown"
         try:
-            os_version = self._run(self._adb_cmd("shell", "getprop", "ro.build.version.release")).strip()
+            os_version = self._run(
+                self._adb_cmd("shell", "getprop", "ro.build.version.release")
+            ).strip()
             model = self._run(self._adb_cmd("shell", "getprop", "ro.product.model")).strip()
         except Exception:
             pass
@@ -517,7 +524,9 @@ def _default_mock_screens() -> dict[str, MockScreen]:
         "settings": MockScreen(
             name="settings",
             latency_ms=210.0,
-            logs=["E/AndroidRuntime: FATAL EXCEPTION: main - NullPointerException in SettingsFragment"],
+            logs=[
+                "E/AndroidRuntime: FATAL EXCEPTION: main - NullPointerException in SettingsFragment"
+            ],
             xml="""<hierarchy rotation="0">
   <node index="0" class="android.widget.TextView" resource-id="com.example.demo:id/settings_title" text="Settings" content-desc="Settings title" clickable="false" enabled="true" bounds="[60,180][800,260]" />
   <node index="1" class="android.widget.Button" resource-id="com.example.demo:id/purchase_btn" text="Buy Now Pro Plan" content-desc="Purchase Pro Plan" clickable="true" enabled="true" bounds="[60,400][1000,520]" />

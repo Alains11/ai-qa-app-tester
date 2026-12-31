@@ -9,11 +9,33 @@ from pathlib import Path
 from app_qa_agent.models import Action, ActionType, Finding, ScreenState, Severity, UIElement
 
 CRASH_PATTERNS: list[tuple[str, Severity, re.Pattern[str]]] = [
-    ("fatal_exception", Severity.CRITICAL, re.compile(r"FATAL EXCEPTION|AndroidRuntime.*Exception", re.I)),
-    ("anr", Severity.CRITICAL, re.compile(r"\bANR in\b|Application Not Responding|Input dispatching timed out", re.I)),
-    ("native_crash", Severity.CRITICAL, re.compile(r"\b(SIGSEGV|SIGABRT|EXC_BAD_ACCESS|EXC_CRASH)\b", re.I)),
-    ("ios_exception", Severity.CRITICAL, re.compile(r"NSInternalInconsistencyException|Terminating app due to uncaught exception", re.I)),
-    ("unhandled_error", Severity.HIGH, re.compile(r"Unhandled JS Exception|Fatal error:|AssertionError:", re.I)),
+    (
+        "fatal_exception",
+        Severity.CRITICAL,
+        re.compile(r"FATAL EXCEPTION|AndroidRuntime.*Exception", re.I),
+    ),
+    (
+        "anr",
+        Severity.CRITICAL,
+        re.compile(r"\bANR in\b|Application Not Responding|Input dispatching timed out", re.I),
+    ),
+    (
+        "native_crash",
+        Severity.CRITICAL,
+        re.compile(r"\b(SIGSEGV|SIGABRT|EXC_BAD_ACCESS|EXC_CRASH)\b", re.I),
+    ),
+    (
+        "ios_exception",
+        Severity.CRITICAL,
+        re.compile(
+            r"NSInternalInconsistencyException|Terminating app due to uncaught exception", re.I
+        ),
+    ),
+    (
+        "unhandled_error",
+        Severity.HIGH,
+        re.compile(r"Unhandled JS Exception|Fatal error:|AssertionError:", re.I),
+    ),
 ]
 
 INTERACTIVE_CLASS_HINTS = (
@@ -71,7 +93,11 @@ class HealthChecker:
         filename = f"step_{step_number:02d}_{safe_name}.png"
         full_path = self.screenshot_dir / filename
         full_path.write_bytes(state.screenshot_bytes)
-        rel_path = f"screenshots/{filename}" if self.screenshot_dir.name == "screenshots" else str(full_path)
+        rel_path = (
+            f"screenshots/{filename}"
+            if self.screenshot_dir.name == "screenshots"
+            else str(full_path)
+        )
         state.screenshot_path = rel_path
         return rel_path
 
@@ -104,7 +130,9 @@ class HealthChecker:
                             title=title,
                             category=category,
                             severity=severity,
-                            description=f"Device log matched '{kind}' pattern during step {step_number}.",
+                            description=(
+                                f"Device log matched '{kind}' pattern during step {step_number}."
+                            ),
                             screen_name=state.screen_name,
                             step_number=step_number,
                             repro_steps=list(repro_steps),
@@ -132,7 +160,9 @@ class HealthChecker:
         )
         return [
             Finding(
-                title=f"Slow transition to {state.screen_name} ({state.transition_latency_ms:.0f} ms)",
+                title=(
+                    f"Slow transition to {state.screen_name} ({state.transition_latency_ms:.0f} ms)"
+                ),
                 category="latency",
                 severity=severity,
                 description=(
@@ -162,7 +192,10 @@ class HealthChecker:
             f"{state.screen_name}|{state.hierarchy_raw}".encode("utf-8", errors="ignore")
         ).hexdigest()
 
-        passive = last_action is None or last_action.action_type in {ActionType.WAIT, ActionType.DONE}
+        passive = last_action is None or last_action.action_type in {
+            ActionType.WAIT,
+            ActionType.DONE,
+        }
         if passive:
             self._last_screen_hash = screen_hash
             return []
@@ -212,7 +245,10 @@ class HealthChecker:
                     self._reported_a11y_keys.add(key)
                     findings.append(
                         Finding(
-                            title=f"Missing accessibility label on {el.class_name} ({state.screen_name})",
+                            title=(
+                                f"Missing accessibility label on {el.class_name} "
+                                f"({state.screen_name})"
+                            ),
                             category="accessibility",
                             severity=Severity.MEDIUM,
                             description=(
@@ -251,7 +287,8 @@ class HealthChecker:
                                 description=(
                                     f"Interactive element '{el.label}' is "
                                     f"{el.bounds.width}x{el.bounds.height}, below the "
-                                    f"recommended {self.min_tap_target_px}x{self.min_tap_target_px} minimum."
+                                    f"recommended {self.min_tap_target_px}x"
+                                    f"{self.min_tap_target_px} minimum."
                                 ),
                                 screen_name=state.screen_name,
                                 step_number=step_number,

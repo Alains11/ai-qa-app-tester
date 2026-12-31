@@ -552,7 +552,8 @@ def aggregate_dashboard_data(
 
         for f in findings:
             if f.get("category") == "accessibility":
-                meta = f.get("metadata") if isinstance(f.get("metadata"), dict) else {}
+                raw_meta = f.get("metadata")
+                meta: dict[str, object] = raw_meta if isinstance(raw_meta, dict) else {}
                 issue = str(meta.get("issue", "other"))
                 a11y_counts[issue] += 1
                 p_entry["accessibility"] += 1

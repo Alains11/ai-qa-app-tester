@@ -26,7 +26,9 @@ class TestSafetyGuardrails(unittest.TestCase):
         self.assertEqual(decision.rule, "bundle_allowlist")
 
     def test_max_steps_and_time_limits(self) -> None:
-        g = SafetyGuardrails(GuardrailConfig(allowed_bundles={"com.a"}, max_steps=3, max_duration_seconds=0.01))
+        g = SafetyGuardrails(
+            GuardrailConfig(allowed_bundles={"com.a"}, max_steps=3, max_duration_seconds=0.01)
+        )
         g.start_clock()
         self.assertTrue(g.check_limits(1).allowed)
         self.assertFalse(g.check_limits(4).allowed)
