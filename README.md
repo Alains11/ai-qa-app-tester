@@ -131,7 +131,7 @@ contract (`app_qa_agent/traces.py`): each event is one JSON line with exactly
 
 ## Testing & Code Quality
 
-GitHub Actions CI runs across Python 3.10, 3.11, and 3.12 with:
+GitHub Actions CI runs across Python 3.12, 3.13, and 3.14 with:
 
 ```bash
 ruff check app_qa_agent tests
