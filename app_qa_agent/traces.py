@@ -18,7 +18,7 @@ from __future__ import annotations
 
 import json
 import uuid
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
@@ -41,7 +41,7 @@ class TraceValidationError(ValueError):
 
 
 def _utc_now() -> str:
-    return datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+    return datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ")
 
 
 def _validate_timestamp(timestamp: Any) -> str:
@@ -61,7 +61,7 @@ def _validate_timestamp(timestamp: Any) -> str:
         parsed = datetime.fromisoformat(candidate)
     except ValueError as exc:
         raise TraceValidationError(f"timestamp is not valid ISO-8601: {value!r}") from exc
-    if parsed.tzinfo is None or parsed.utcoffset() != timezone.utc.utcoffset(parsed):
+    if parsed.tzinfo is None or parsed.utcoffset() != UTC.utcoffset(parsed):
         raise TraceValidationError(f"timestamp must be UTC: {value!r}")
     return value[: -len("+00:00")] + "Z" if value.endswith("+00:00") else value
 

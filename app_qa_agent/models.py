@@ -3,12 +3,12 @@
 from __future__ import annotations
 
 from dataclasses import asdict, dataclass, field
-from datetime import datetime, timezone
-from enum import Enum
+from datetime import UTC, datetime
+from enum import StrEnum
 from typing import Any
 
 
-class ActionType(str, Enum):
+class ActionType(StrEnum):
     """Supported actions the QA agent can perform on a device."""
 
     TAP = "tap"
@@ -20,7 +20,7 @@ class ActionType(str, Enum):
     DONE = "done"
 
 
-class Severity(str, Enum):
+class Severity(StrEnum):
     """Bug/finding severity levels."""
 
     CRITICAL = "critical"
@@ -124,9 +124,7 @@ class ScreenState:
     screenshot_path: str | None = None
     logs: list[str] = field(default_factory=list)
     orientation: str = "portrait"
-    timestamp: str = field(
-        default_factory=lambda: datetime.now(timezone.utc).isoformat(timespec="seconds")
-    )
+    timestamp: str = field(default_factory=lambda: datetime.now(UTC).isoformat(timespec="seconds"))
 
     def summarize_elements(self, max_items: int = 40) -> list[dict[str, Any]]:
         """Compact summary passed into LLM prompts."""

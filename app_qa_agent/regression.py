@@ -19,13 +19,13 @@ from __future__ import annotations
 
 import threading
 from dataclasses import dataclass
-from enum import Enum
+from enum import StrEnum
 from typing import Any
 
 from app_qa_agent.traces import validate_trace
 
 
-class RegressionDecision(str, Enum):
+class RegressionDecision(StrEnum):
     """The three possible intake outcomes for a consumed trace."""
 
     RUN_NOW = "run_now"

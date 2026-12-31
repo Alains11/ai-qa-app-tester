@@ -5,7 +5,7 @@ from __future__ import annotations
 import json
 import mimetypes
 from collections import Counter
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from http import HTTPStatus
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -23,7 +23,7 @@ DEFAULT_LATENCY_THRESHOLD_MS = 2000.0
 
 
 def _now_iso() -> str:
-    return datetime.now(timezone.utc).isoformat(timespec="seconds")
+    return datetime.now(UTC).isoformat(timespec="seconds")
 
 
 def build_demo_reports() -> list[dict[str, Any]]:

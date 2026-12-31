@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import time
 import uuid
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 from app_qa_agent.checks import HealthChecker
 from app_qa_agent.drivers import AppDriver
@@ -42,12 +42,12 @@ class QAAgent:
     def run(self, app_id: str, goal: str) -> TestRunReport:
         """Launch the app, run the bounded QA loop, and return a structured report."""
         run_id = uuid.uuid4().hex[:12]
-        started_dt = datetime.now(timezone.utc)
+        started_dt = datetime.now(UTC)
         start_mono = time.monotonic()
 
         bundle_decision = self.guardrails.check_bundle_allowed(app_id)
         if not bundle_decision.allowed:
-            finished_dt = datetime.now(timezone.utc)
+            finished_dt = datetime.now(UTC)
             return TestRunReport(
                 run_id=run_id,
                 goal=goal,
@@ -182,7 +182,7 @@ class QAAgent:
             )
             current_state = next_state
 
-        finished_dt = datetime.now(timezone.utc)
+        finished_dt = datetime.now(UTC)
         triage_notes = self.llm.triage_findings(goal=goal, findings=findings)
         defect_count = sum(1 for f in findings if f.severity != Severity.INFO)
         summary = (

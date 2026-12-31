@@ -1,5 +1,5 @@
 [build-system]
-requires = ["setuptools>=68.0", "wheel"]
+requires = ["setuptools>=75", "wheel"]
 build-backend = "setuptools.build_meta"
 
 [project]
@@ -7,8 +7,8 @@ name = "ai-qa-app-tester"
 version = "0.1.0"
 description = "Agentic mobile and native app QA tester with local-first LLM planning, deterministic health checks, and safety guardrails."
 readme = "README.md"
-requires-python = ">=3.10"
-license = { text = "MIT" }
+requires-python = ">=3.12"
+license = "MIT"
 authors = [{ name = "Alains11" }]
 keywords = ["qa", "mobile-testing", "android", "ios", "appium", "adb", "llm", "agentic"]
 classifiers = [
@@ -16,21 +16,21 @@ classifiers = [
     "Intended Audience :: Developers",
     "License :: OSI Approved :: MIT License",
     "Programming Language :: Python :: 3",
-    "Programming Language :: Python :: 3.10",
-    "Programming Language :: Python :: 3.11",
     "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
     "Topic :: Software Development :: Testing",
 ]
 dependencies = []
 
 [project.optional-dependencies]
-android = ["uiautomator2>=3.0.0"]
+android = ["uiautomator2>=3.2"]
 ios = ["Appium-Python-Client>=4.0.0"]
 dev = [
-    "pytest>=8.0.0",
-    "ruff>=0.6.0",
-    "mypy>=1.11.0",
-    "pre-commit>=3.7.0",
+    "pytest>=8.3",
+    "ruff>=0.8",
+    "mypy>=1.14",
+    "pre-commit>=4.0",
 ]
 
 [project.scripts]
@@ -46,7 +46,7 @@ addopts = "-v"
 
 [tool.ruff]
 line-length = 100
-target-version = "py310"
+target-version = "py312"
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "UP", "B"]
@@ -58,7 +58,7 @@ select = ["E", "F", "I", "UP", "B"]
 "tests/test_drivers.py" = ["E501"]
 
 [tool.mypy]
-python_version = "3.10"
+python_version = "3.12"
 warn_return_any = false
 warn_unused_configs = true
 check_untyped_defs = true
