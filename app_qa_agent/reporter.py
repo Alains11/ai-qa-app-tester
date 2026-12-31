@@ -112,7 +112,8 @@ class ReportWriter:
                 shot = f"`{s.screenshot_path}`" if s.screenshot_path else "—"
                 lines.append(
                     f"| {s.step_number} | `{s.screen_before}` → `{s.screen_after}` "
-                    f"| {s.action.describe()} | {allowed} | {s.transition_latency_ms:.0f} | {shot} |"
+                    f"| {s.action.describe()} | {allowed} | "
+                    f"{s.transition_latency_ms:.0f} | {shot} |"
                 )
         lines.append("")
         return "\n".join(lines)

@@ -90,10 +90,7 @@ class SafetyGuardrails:
             return GuardrailDecision(
                 allowed=False,
                 rule="bundle_allowlist",
-                reason=(
-                    f"App bundle '{normalized}' is not in the allowlist "
-                    f"[{allowed_list}]."
-                ),
+                reason=(f"App bundle '{normalized}' is not in the allowlist [{allowed_list}]."),
             )
         return GuardrailDecision(allowed=True)
 
@@ -103,9 +100,7 @@ class SafetyGuardrails:
             return GuardrailDecision(
                 allowed=False,
                 rule="max_steps",
-                reason=(
-                    f"Step limit reached ({step_number - 1}/{self.config.max_steps})."
-                ),
+                reason=(f"Step limit reached ({step_number - 1}/{self.config.max_steps})."),
             )
         elapsed = self.elapsed_seconds()
         if self.config.max_duration_seconds > 0 and elapsed >= self.config.max_duration_seconds:
@@ -113,8 +108,7 @@ class SafetyGuardrails:
                 allowed=False,
                 rule="max_duration",
                 reason=(
-                    f"Time limit reached ({elapsed:.1f}s/"
-                    f"{self.config.max_duration_seconds:.1f}s)."
+                    f"Time limit reached ({elapsed:.1f}s/{self.config.max_duration_seconds:.1f}s)."
                 ),
             )
         return GuardrailDecision(allowed=True)
@@ -128,7 +122,12 @@ class SafetyGuardrails:
         if self.config.allow_destructive:
             return GuardrailDecision(allowed=True)
 
-        if action.action_type in {ActionType.WAIT, ActionType.DONE, ActionType.BACK, ActionType.ROTATE}:
+        if action.action_type in {
+            ActionType.WAIT,
+            ActionType.DONE,
+            ActionType.BACK,
+            ActionType.ROTATE,
+        }:
             return GuardrailDecision(allowed=True)
 
         # Combine every relevant label/text source so indirect destructive clicks are caught.

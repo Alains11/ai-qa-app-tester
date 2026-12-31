@@ -104,7 +104,9 @@ class TestDrivers(unittest.TestCase):
         self.assertTrue(initial.screenshot_bytes.startswith(b"\x89PNG"))
 
         home = driver.perform_action(
-            Action(ActionType.TAP, target_id="com.example.demo:id/login_btn", target_label="Sign In")
+            Action(
+                ActionType.TAP, target_id="com.example.demo:id/login_btn", target_label="Sign In"
+            )
         )
         self.assertEqual(home.screen_name, "home")
 
@@ -129,7 +131,9 @@ class TestDrivers(unittest.TestCase):
                 return "Pixel 8\n"
             return ""
 
-        driver = AndroidDriver(app_id="com.example.app", device_id="emu-5554", command_runner=fake_runner)
+        driver = AndroidDriver(
+            app_id="com.example.app", device_id="emu-5554", command_runner=fake_runner
+        )
         state = driver.launch_app("com.example.app")
         self.assertEqual(state.screen_name, "com.example.app/.MainActivity")
         self.assertEqual(len(state.elements), 1)

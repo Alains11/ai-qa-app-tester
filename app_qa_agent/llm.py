@@ -178,7 +178,9 @@ class OllamaProvider(LLMProvider):
             data = extract_json_object(raw)
             return str(data.get("triage_notes", "")).strip() or "Findings prioritized by severity."
         except Exception:
-            return "Findings triaged by deterministic severity ordering (Ollama summary unavailable)."
+            return (
+                "Findings triaged by deterministic severity ordering (Ollama summary unavailable)."
+            )
 
 
 class MockLLMProvider(LLMProvider):
@@ -195,7 +197,7 @@ class MockLLMProvider(LLMProvider):
         max_steps: int,
         probe_edge_cases: bool = True,
     ) -> Action:
-        visited_actions = {
+        visited_actions: set[tuple[str, ActionType, str | None, str | None]] = {
             (s.screen_before, s.action.action_type, s.action.target_id, s.action.value)
             for s in history
         }
@@ -205,7 +207,12 @@ class MockLLMProvider(LLMProvider):
         for el in editable_elements:
             if probe_edge_cases:
                 invalid_value = "invalid-@@@" if "email" in el.resource_id.lower() else ""
-                key = (screen.screen_name, ActionType.INPUT, el.element_id, invalid_value)
+                key: tuple[str, ActionType, str | None, str | None] = (
+                    screen.screen_name,
+                    ActionType.INPUT,
+                    el.element_id,
+                    invalid_value,
+                )
                 if key not in visited_actions:
                     return Action(
                         action_type=ActionType.INPUT,
@@ -215,8 +222,15 @@ class MockLLMProvider(LLMProvider):
                         rationale=f"Probe invalid/empty input edge case on '{el.label}'.",
                         is_edge_case=True,
                     )
-            valid_value = "qa.tester@example.com" if "email" in el.resource_id.lower() else "ValidPass123!"
-            key = (screen.screen_name, ActionType.INPUT, el.element_id, valid_value)
+            valid_value = (
+                "qa.tester@example.com" if "email" in el.resource_id.lower() else "ValidPass123!"
+            )
+            key = (
+                screen.screen_name,
+                ActionType.INPUT,
+                el.element_id,
+                valid_value,
+            )
             if key not in visited_actions:
                 return Action(
                     action_type=ActionType.INPUT,
@@ -229,7 +243,12 @@ class MockLLMProvider(LLMProvider):
         # 2. Explore clickable elements not yet tried on this screen (skip obvious help loops last).
         clickable_elements = [el for el in screen.elements if el.clickable and not el.editable]
         for el in clickable_elements:
-            key = (screen.screen_name, ActionType.TAP, el.element_id, None)
+            key = (
+                screen.screen_name,
+                ActionType.TAP,
+                el.element_id,
+                None,
+            )
             if key not in visited_actions:
                 return Action(
                     action_type=ActionType.TAP,
